@@ -60,6 +60,8 @@ gem 'rails-i18n', '~> 7.0.0'
 
 gem 'nokogiri'
 
+gem 'ssrf_filter', '~> 1.6'
+
 gem 'discordrb'
 
 gem 'counter_culture', '~> 3.2'

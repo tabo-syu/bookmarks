@@ -25,7 +25,7 @@ UI は**日本語のみ**。`config.i18n.default_locale = :ja`、タイムゾー
 | CSS | Sass（`dartsass-sprockets`）+ Sprockets アセットパイプライン |
 | ページネーション | Kaminari（1 ページ 12 件、`bootstrap5-kaminari-views` テーマ） |
 | カウンタキャッシュ | `counter_culture` |
-| スクレイピング | Nokogiri + `open-uri` |
+| スクレイピング | Nokogiri + `ssrf_filter` |
 | Discord | `discordrb` |
 | Lint | RuboCop（**`.rubocop.yml` なし** — デフォルト設定のまま） |
 | テスト | Minitest（Rails 標準）。Capybara + Selenium は導入済みだが未使用 |
@@ -169,7 +169,8 @@ bin/rails test:system                   # Capybara + Selenium
    コントローラは `create` の中で同期的に `Bot.send_message(...)` を呼んでおり、
    ジョブキューもエラーハンドリングもないため、Discord 側の障害がリクエストの失敗に直結する。
 2. **ブックマーク作成時に外部への HTTP リクエストが発生する。**
-   `BookmarksController#create` は投稿された URL を `open-uri` で開き Nokogiri で解析する。
+   `BookmarksController#create` は投稿された URL を `SsrfFilter` で開き Nokogiri で解析する。
+   URL は投稿者が自由に決められるので、`open-uri` など内部のアドレスにも接続できる手段に戻さないこと。
    `title` と `description` は*導出値*であり、ユーザーのパラメータからは受け取らない
    （`bookmark_params` が許可するのは `:url`, `tag_ids`, `comments_attributes` のみ）。
    取得失敗はすべて rescue され `:url` に `無効なURL` エラーが付く。なお `#update` は同じ
