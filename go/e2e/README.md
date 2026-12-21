@@ -3,7 +3,8 @@
 動いているアプリを外から HTTP で操作するテスト。Rails 版と Go 版の両方に同じものを流し、移行しても動きが変わらないことを確かめる。
 
 ```bash
-./run.sh rails              # 全件
+./run.sh rails              # Rails 版で全件
+./run.sh go                 # Go 版で全件
 ./run.sh rails 'コメント'   # テスト名の正規表現で絞る
 ```
 

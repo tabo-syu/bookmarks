@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <title>Bookmarks</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{csrfToken}}">
+    <link rel="stylesheet" href="/css/bootstrap-5.3.5.min.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  </head>
+  <body>
+    <section class="container pt-3">
+      <header class="d-flex flex-row align-items-center pb-3 mb-4 border-bottom">
+        <h1><a class="text-decoration-none link-body-emphasis" href="/">Bookmarks</a></h1>
+        <nav class="d-inline-flex mt-md-0 ms-auto">
+          <a class="me-3 py-1 text-decoration-none link-body-emphasis" href="/users/sign_in">ログイン</a>
+          <a class="py-1 text-decoration-none link-body-emphasis" href="/users/sign_up">ユーザー登録</a>
+        </nav>
+      </header>
+      <div class="mb-5">
+        {{block "content" .}}{{end}}
+      </div>
+      <footer class="d-flex flex-wrap justify-content-between align-items-center py-3 border-top">
+        <div class="col-md-4 d-flex align-items-center">
+          <span class="mb-md-0 text-body-secondary">© 2024 tabo-syu loa002</span>
+        </div>
+      </footer>
+    </section>
+  </body>
+</html>

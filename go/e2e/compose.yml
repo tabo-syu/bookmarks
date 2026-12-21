@@ -44,6 +44,30 @@ services:
       interval: 1s
       retries: 60
 
+  go:
+    profiles: [go]
+    build:
+      context: ..
+    environment:
+      APP_KEY: base64:ZTJlLWR1bW15LWtleS1lMmUtZHVtbXkta2V5LTAxMjM= # テスト専用のダミー
+      APP_URL: https://app:3000
+      DATABASE_URL: postgres://postgres:e2e@db/e2e?sslmode=disable
+      SESSION_DRIVER: database
+      CACHE_STORE: memory
+      QUEUE_CONNECTION: sync
+      DISCORD_API_BASE: http://discord.example/api/v10
+    networks:
+      lan:
+        aliases: [app]
+      public:
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1:3000/up
+      interval: 1s
+      retries: 60
+
   tests:
     image: busybox
     command: ["/e2e/e2e.test", "-test.v", "-test.run", "${RUN:-.}"]
@@ -59,6 +83,9 @@ services:
         aliases: [site.example, discord.example]
     depends_on:
       rails:
+        condition: service_healthy
+        required: false
+      go:
         condition: service_healthy
         required: false
 
