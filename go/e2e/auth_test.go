@@ -32,13 +32,42 @@ func Test使われている名前では登録できない(t *testing.T) {
 	_, name := signUp(t)
 
 	b := newBrowser(t)
-	b.Visit("/users/sign_up").
+	page := b.Visit("/users/sign_up").
 		Form("name").Set("name", name).Set("password", "another").Set("password_confirmation", "another").Submit()
 	if b.Visit("/").LoggedIn() {
 		t.Error("同じ名前で登録できた")
 	}
+	if !onRails { // Rails 版は 500 になる
+		page.WantText("このユーザー名はすでに使われています。")
+	}
 	if !signIn(newBrowser(t), name, "password").LoggedIn() {
 		t.Error("元のユーザーがログインできなくなった")
+	}
+}
+
+func Test確認用のパスワードが違うと登録できない(t *testing.T) {
+	b := newBrowser(t)
+	page := b.Visit("/users/sign_up").
+		Form("name").Set("name", unique("利用者")).Set("password", "password").Set("password_confirmation", "passw0rd").Submit()
+
+	if onRails { // 確かめずに登録してしまう。Go 版で直す
+		if !page.LoggedIn() {
+			t.Error("Rails 版の動きが変わった")
+		}
+		return
+	}
+	page.WantText("確認用のパスワードが一致しません。")
+	if b.Visit("/").LoggedIn() {
+		t.Error("確認用のパスワードが違うのに登録できた")
+	}
+}
+
+func Testログイン中はログイン画面を開けない(t *testing.T) {
+	b, _ := signUp(t)
+	for _, path := range []string{"/users/sign_in", "/users/sign_up"} {
+		if page := b.Visit(path); page.Path != "/" {
+			t.Errorf("%s が開いた（%s）", path, page.Path)
+		}
 	}
 }
 
@@ -62,6 +91,34 @@ func Testパスワードか名前が違うとログインできない(t *testing
 		}
 		if page.Doc.Find("input[type=password]").Length() == 0 {
 			t.Errorf("ログイン画面に戻っていない: %.300s", page.Text())
+		}
+	}
+}
+
+func Testログインの失敗が続くと待たせる(t *testing.T) {
+	if onRails {
+		t.Skip("Rails 版に回数の制限はない")
+	}
+	_, name := signUp(t)
+	b := newBrowser(t)
+	for range 10 {
+		signIn(b, name, "wrong").WantText("ユーザー名またはパスワードが違います。")
+	}
+	signIn(b, name, "password").WantText("秒後にもう一度試してください。")
+
+	if !signIn(newBrowser(t), "既存ユーザー", "existing-password").LoggedIn() {
+		t.Error("別のユーザーまでログインできなくなった")
+	}
+}
+
+func TestCookieはJavaScriptや平文の通信から読めない(t *testing.T) {
+	b, _ := signUp(t)
+	for name, c := range b.cookies {
+		if name == "XSRF-TOKEN" { // JavaScript が読むためのもの
+			continue
+		}
+		if !c.HttpOnly || (!onRails && !c.Secure) {
+			t.Errorf("%s の HttpOnly が %v、Secure が %v", name, c.HttpOnly, c.Secure)
 		}
 	}
 }
