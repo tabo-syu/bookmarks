@@ -1,13 +1,33 @@
 services:
   web:
     build: ./docker/nginx
-    ports:
-      - 8080:80
     volumes:
       - public-data:/rails/public
       - tmp-data:/rails/tmp
+    networks:
+      - default
+      - tunnel
     depends_on:
       - app
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.3
+    restart: unless-stopped
+    # metrics（/debug/pprof を含む）は既定で 0.0.0.0 に出るので、コンテナの外から届かないようにする
+    command: ["tunnel", "--metrics", "127.0.0.1:20241", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?.env に TUNNEL_TOKEN を書く}
+      TZ: Asia/Tokyo
+    # app と db のいる default には載せない
+    networks:
+      - tunnel
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - web
 
   app:
     build:
@@ -32,6 +52,9 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+
+networks:
+  tunnel:
 
 volumes:
   postgres-data:
