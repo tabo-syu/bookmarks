@@ -12,6 +12,7 @@ import (
 	"app/models"
 	"app/resources"
 	"app/routes"
+	"app/views"
 )
 
 func Options() laravel.Options {
@@ -25,8 +26,9 @@ func Options() laravel.Options {
 			m.Proxies = []string{"*"}
 			m.Web.Append(auth.Session[models.User]{Username: "name"})
 		},
-		Users: []laravel.UserProvider{laravel.Users[models.User](models.NewUsers())},
-		Views: resources.Views,
+		Users:     []laravel.UserProvider{laravel.Users[models.User](models.NewUsers())},
+		Views:     resources.Views,
+		ViewFuncs: views.Funcs,
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,

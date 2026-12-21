@@ -1,0 +1,7 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <h1 class="d-inline-block">{{.Tag.Name}}</h1>
+  <span class="ms-2">計{{.Bookmarks.Total}}件</span>
+  {{template "shared.bookmarks" .Bookmarks}}
+{{end}}

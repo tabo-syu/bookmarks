@@ -1,0 +1,21 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <h1>Bookmarks</h1>
+  <ul>
+    <li><a href="/bookmarks/new">New Bookmark</a></li>
+  </ul>
+  {{range .Items}}
+    <ul>
+      <li>url: {{.URL}}</li>
+      <li><a href="/bookmarks/{{.ID}}">title: {{.Title}}</a></li>
+      <li>description: {{.Description}}</li>
+      <dl>
+        <dt>Tags:</dt>
+        {{range .Tags}}
+          <dd>{{.Name}}</dd>
+        {{end}}
+      </dl>
+    </ul>
+  {{end}}
+{{end}}
