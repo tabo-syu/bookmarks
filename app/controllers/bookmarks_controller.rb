@@ -1,5 +1,4 @@
 require 'nokogiri'
-require 'open-uri'
 
 class BookmarksController < ApplicationController
   before_action :authenticate_user!, except: %i[index show]
@@ -25,9 +24,11 @@ class BookmarksController < ApplicationController
     @bookmark.comments = @bookmark.comments.filter { |comment| !comment.body.empty? }
 
     begin
-      uri = URI.parse(@bookmark.url)
+      # 投稿者が URL を自由に決められるので、LAN やコンテナ内のアドレスには接続させない
+      response = SsrfFilter.get(@bookmark.url)
+      response.value # 2xx 以外は例外になる
 
-      doc = Nokogiri::HTML(uri.open, nil, 'UTF-8')
+      doc = Nokogiri::HTML(response.body, nil, 'UTF-8')
       title = doc.title
       desc = doc.css('//meta[name$="description"]/@content').to_s
 
