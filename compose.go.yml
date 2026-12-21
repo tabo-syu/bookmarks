@@ -1,0 +1,37 @@
+# Laravel Go 版で動かすための上書き。手順は go/CUTOVER.md を参照。
+#
+#   docker compose -f compose.yml -f compose.go.yml up -d
+#
+# nginx のいた web を Go 版に置き換えるので、Cloudflare Tunnel の設定（転送先 http://web:80）は変えなくてよい。
+services:
+  web:
+    image: bookmarks-go
+    build: !override
+      context: ./go
+    environment:
+      APP_KEY: ${APP_KEY:?.env に APP_KEY を書く}
+      APP_URL: ${APP_URL:?.env に APP_URL（公開している URL）を書く}
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db/${DB_NAME}?sslmode=disable
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?.env に DISCORD_TOKEN を書く}
+      DISCORD_CHANNEL_ID: ${DISCORD_CHANNEL_ID:?.env に DISCORD_CHANNEL_ID を書く}
+      SESSION_DRIVER: database
+      CACHE_STORE: memory
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+      SERVER_PORT: 80
+    volumes: !reset []
+    depends_on: !override
+      - db
+    healthcheck:
+      test: wget -q -O /dev/null http://127.0.0.1/up
+      interval: 30s
+      start_interval: 1s
+      start_period: 30s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  # Rails 版。戻すときのために定義は残し、起動はしない
+  app:
+    profiles: [rails]
