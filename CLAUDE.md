@@ -194,8 +194,11 @@ bin/rails test:system                   # Capybara + Selenium
 
 ## 本番環境
 
-`compose.yml` は Rails アプリと postgres の前段に nginx（8080 → 80）を置く構成。
-`.env` に `DB_NAME`, `DB_USER`, `DB_PASSWORD` が必要で、`RAILS_MASTER_KEY` はビルド引数
+`compose.yml` は Rails アプリと postgres の前段に nginx を置き、Cloudflare Tunnel
+（`cloudflared`）経由で公開する構成。ホストにはポートを公開しない。トンネルの公開ホスト名
+の転送先は `http://web:80` で、Cloudflare のダッシュボードで設定する。TLS は Cloudflare が
+終端するので、Rails は `assume_ssl` で https として扱う。
+`.env` に `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `TUNNEL_TOKEN` が必要で、`RAILS_MASTER_KEY` はビルド引数
 として渡す（アセットのプリコンパイルがイメージのビルド時に走るため）。
 
 ```bash
