@@ -205,6 +205,12 @@ go/e2e/run.sh rails 他人の     # 名前で絞る
 
 ## 本番環境
 
+**2026-12-22 から、本番は `go/` の Laravel Go 版で動いている。** `.env` の `COMPOSE_FILE` で
+`compose.go.yml` を重ねているので、`docker compose up -d --build` で Go 版がビルドされて入れ替わる。
+設定と、Rails 版への戻し方は `go/CUTOVER.md` を参照。機能の追加や修正は Go 版に入れる。
+
+以下は、戻すときのために残している Rails 版の構成。
+
 `compose.yml` は Rails アプリと postgres の前段に nginx を置き、Cloudflare Tunnel
 （`cloudflared`）経由で公開する構成。ホストにはポートを公開しない。トンネルの公開ホスト名
 の転送先は `http://web:80` で、Cloudflare のダッシュボードで設定する。TLS は Cloudflare が
