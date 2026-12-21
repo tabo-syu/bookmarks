@@ -1,0 +1,27 @@
+<div class="contribution-graph">
+  <h3 class="h6 mb-3">投稿アクティビティ</h3>
+  <div class="contribution-grid">
+    {{range .}}
+      <div class="contribution-week">
+        {{range .}}
+          {{if .Date.IsZero}}
+            <div class="contribution-day level-0"></div>
+          {{else}}
+            <div class="contribution-day level-{{.Level}}" title="{{.Date.Format "2006年01月02日"}}: {{.Count}}件の投稿" data-date="{{.Date.Format "2006-01-02"}}" data-count="{{.Count}}"></div>
+          {{end}}
+        {{end}}
+      </div>
+    {{end}}
+  </div>
+  <div class="contribution-legend mt-2">
+    <span class="legend-text">少ない</span>
+    <div class="legend-squares">
+      <div class="contribution-day level-0"></div>
+      <div class="contribution-day level-1"></div>
+      <div class="contribution-day level-2"></div>
+      <div class="contribution-day level-3"></div>
+      <div class="contribution-day level-4"></div>
+    </div>
+    <span class="legend-text">多い</span>
+  </div>
+</div>

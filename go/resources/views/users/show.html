@@ -1,0 +1,27 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <div class="row pb-5">
+    <div class="col-xl-10 mb-5 mb-xl-0">
+      <div class="d-flex align-items-end mb-3">
+        <h1 class="mb-0 me-3">{{.User.Name}} のブックマーク</h1>
+        <span>計{{.Bookmarks.Total}}件</span>
+        <span class="ms-2">(<a href="/bookmarks/new">ブックマークを作成</a>)</span>
+      </div>
+      {{template "shared.bookmarks" .Bookmarks}}
+    </div>
+    <div class="col-xl-2 mb-5 mb-xl-0">
+      <div class="d-flex align-items-end mb-3">
+        <h2 class="h1 mb-0 me-3">タグ</h2>
+        (<a href="/tags/new">タグを作成</a>)
+      </div>
+      <div>
+        {{range .Tags}}
+          <span class="badge text-bg-primary">
+            {{template "shared.tag" .}}
+          </span>
+        {{end}}
+      </div>
+    </div>
+  </div>
+{{end}}
