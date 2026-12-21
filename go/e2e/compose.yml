@@ -22,8 +22,8 @@ services:
   rails:
     profiles: [rails]
     build:
-      context: ../..
-      dockerfile: go/e2e/rails/Dockerfile
+      context: ../../ruby
+      dockerfile: ../go/e2e/rails/Dockerfile
       additional_contexts:
         e2e: ./rails
     environment:

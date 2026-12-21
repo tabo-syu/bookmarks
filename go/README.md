@@ -1,6 +1,6 @@
 # Bookmarks（Laravel Go 版）
 
-Rails 版からの移行先。公式の [Laravel Go](https://laravel.com/go/docs)（`go.laravel.com`）で作る。2026-12-22 から本番で動いている。リポジトリのルートにある Rails 版は、戻すときのために残している。戻し方は [CUTOVER.md](CUTOVER.md) を参照。
+Rails 版からの移行先。公式の [Laravel Go](https://laravel.com/go/docs)（`go.laravel.com`）で作る。2026-12-22 から本番で動いている。[`ruby/`](../ruby/) にある Rails 版は、戻すときのために残している。戻し方は [CUTOVER.md](CUTOVER.md) を参照。
 
 ```bash
 cp .env.example .env            # APP_KEY は go run . key:generate --show で作る
