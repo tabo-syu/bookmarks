@@ -1,6 +1,6 @@
 services:
   web:
-    build: ./docker/nginx
+    build: ./ruby/docker/nginx
     restart: unless-stopped
     volumes:
       - public-data:/rails/public
@@ -32,7 +32,7 @@ services:
 
   app:
     build:
-      context: .
+      context: ./ruby
       dockerfile: ./docker/rails/Dockerfile
       args:
         RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
