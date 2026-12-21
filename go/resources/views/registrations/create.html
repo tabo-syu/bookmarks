@@ -1,0 +1,28 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <div style="max-width: 540px" class="m-auto">
+    <h1 class="h3 mb-3 fw-normal">ユーザー登録</h1>
+    <form method="post" action="/users">
+      {{csrfField}}
+      <div class="form-floating mb-3">
+        <input class="form-control" type="text" id="name" name="name" value="{{old "name"}}" autocomplete="username" placeholder="" autofocus>
+        <label for="name">ユーザー名</label>
+        {{template "shared.error" "name"}}
+      </div>
+      <div class="form-floating mb-1">
+        <input class="form-control" type="password" id="password" name="password" autocomplete="new-password" placeholder="">
+        <label for="password">パスワード</label>
+        {{template "shared.error" "password"}}
+      </div>
+      <div class="form-floating mb-3">
+        <input class="form-control" type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" placeholder="">
+        <label for="password_confirmation">パスワード（確認用）</label>
+      </div>
+      <div class="actions mb-3">
+        <button class="btn btn-primary w-100 py-2" type="submit">登録する</button>
+      </div>
+    </form>
+    <a href="/users/sign_in">ログイン</a>
+  </div>
+{{end}}

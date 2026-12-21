@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"cmp"
 	"io"
 	"net/http"
 	"net/url"
@@ -112,7 +113,7 @@ func (b *Browser) request(method string, to *url.URL, form url.Values, csrfToken
 		if err != nil {
 			b.t.Fatal(err)
 		}
-		return &Page{Browser: b, Status: res.StatusCode, Path: to.Path, Doc: doc}
+		return &Page{Browser: b, Status: res.StatusCode, Path: cmp.Or(to.Path, "/"), Doc: doc}
 	}
 	b.t.Fatal("リダイレクトが終わらない")
 	return nil
