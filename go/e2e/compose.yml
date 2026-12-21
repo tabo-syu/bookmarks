@@ -1,0 +1,74 @@
+# 外部に出ない使い捨ての環境。run.sh から使う。
+name: bookmarks-e2e
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: e2e
+      POSTGRES_PASSWORD: e2e
+    volumes:
+      - ./testdata:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - lan
+    healthcheck:
+      # 初期化中のサーバーは TCP で待ち受けないので、-h を付けて初期化の完了を待つ
+      test: pg_isready -q -h 127.0.0.1 -U postgres -d e2e
+      interval: 1s
+      retries: 60
+
+  rails:
+    profiles: [rails]
+    build:
+      context: ../..
+      dockerfile: go/e2e/rails/Dockerfile
+      additional_contexts:
+        e2e: ./rails
+    environment:
+      DB_NAME: e2e
+      DB_USER: postgres
+      DB_PASSWORD: e2e
+      DISCORD_API_BASE: http://discord.example/api/v10
+      WEB_CONCURRENCY: 1
+    networks:
+      lan:
+        aliases: [app]
+      public:
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: curl -fs -o /dev/null http://127.0.0.1:3000/up
+      interval: 1s
+      retries: 60
+
+  tests:
+    image: busybox
+    command: ["/e2e/e2e.test", "-test.v", "-test.run", "${RUN:-.}"]
+    environment:
+      E2E_BASE_URL: http://app:3000
+      E2E_TARGET: ${E2E_TARGET:?run.sh から実行する}
+    volumes:
+      - ./.bin:/e2e:ro
+    networks:
+      lan:
+        aliases: [intranet.example]
+      public:
+        aliases: [site.example, discord.example]
+    depends_on:
+      rails:
+        condition: service_healthy
+        required: false
+
+networks:
+  lan:
+    internal: true
+  # 取得先がプライベートアドレスかどうかの判定を本物のまま試すため、公開アドレスの範囲を使う。
+  # internal なので実際のインターネットには出ない。
+  public:
+    internal: true
+    ipam:
+      config:
+        - subnet: 11.77.0.0/24

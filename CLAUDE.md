@@ -50,6 +50,7 @@ db/migrate, db/schema.rb
 docker/rails/, docker/nginx/   本番用イメージ
 .devcontainer/                 開発環境（app + postgres）
 test/                          雛形のみ。「テスト」の節を参照
+go/                            移行先の Laravel Go 版（今は e2e/ のテストだけ）
 ```
 
 ## データモデル
@@ -157,8 +158,17 @@ bin/rails test:system                   # Capybara + Selenium
 `{}`（2 行が `name` の一意インデックスで衝突する）、どのフィクスチャも `NOT NULL` の
 `user_id` を設定していない。
 
-テストを追加する場合はまずフィクスチャの修正が必要。**実際に実行せずに「テストが通った」
-と報告しないこと。**
+この雛形は直さない。Laravel Go への移行に向けて、アプリを外から HTTP で操作するテストを
+`go/e2e/` に置いている。Rails 版と Go 版の両方に同じものを流し、動きが変わらないことを
+確かめる。
+
+```bash
+docker compose build app       # gem を本番用イメージから使うので、最初に 1 回
+go/e2e/run.sh rails            # 全件（30 秒ほど）
+go/e2e/run.sh rails 他人の     # 名前で絞る
+```
+
+**実際に実行せずに「テストが通った」と報告しないこと。**
 
 ## 注意点
 
@@ -178,10 +188,10 @@ bin/rails test:system                   # Capybara + Selenium
    古いままになる。
 3. **`User` が `password` の presence をバリデーションしている。** Devise としては異例で、
    パスワードを伴わないユーザー更新に影響する。
-4. **meta description のセレクタは壊れているが、挙動に組み込まれている。**
-   `doc.css('//meta[name$="description"]/@content')` は XPath 構文を `css` に渡しており
-   実質何もマッチしない。そのため `description` は常に title にフォールバックしている。
-   修正すると既存の挙動が変わるので、ついでの修正ではなく意図をもって行うこと。
+4. **説明文が二重になることがある。** `doc.css('//meta[name$="description"]/@content')` は、
+   `name` が `description` で終わる meta をすべて拾ってつなげる。そのため `description` と
+   `twitter:description` の両方があるページでは、同じ説明が 2 回続く。`property` で書かれた
+   `og:description` は拾わない。どれもなければ title を使う。
 5. **コントリビューショングラフ**（`ApplicationHelper#contribution_graph_data`）は
    53 週分を*全*ブックマークに対して集計する。ユーザーによるスコープは一切なく、サイト全体の
    集計である。さらに `home/index.html.erb` はこのパーシャルを**2 回**描画しており
