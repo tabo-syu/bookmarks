@@ -2,6 +2,9 @@
 package bootstrap
 
 import (
+	"context"
+	"html/template"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -12,6 +15,7 @@ import (
 	"app/models"
 	"app/resources"
 	"app/routes"
+	"app/services"
 	"app/views"
 )
 
@@ -28,9 +32,21 @@ func Options() laravel.Options {
 		},
 		Users:     []laravel.UserProvider{laravel.Users[models.User](models.NewUsers())},
 		Views:     resources.Views,
-		ViewFuncs: views.Funcs,
+		ViewFuncs: viewFuncs,
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
+
+		Services: laravel.BuildServices(services.New),
 	}
+}
+
+func viewFuncs(ctx context.Context) template.FuncMap {
+	funcs := views.Funcs()
+	// owns は、userID がログイン中の人かどうかを返す
+	funcs["owns"] = func(userID int64) bool {
+		user := models.CurrentUser(ctx)
+		return user != nil && user.ID == userID
+	}
+	return funcs
 }

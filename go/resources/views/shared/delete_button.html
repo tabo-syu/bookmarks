@@ -1,0 +1,5 @@
+<form class="d-inline" method="post" action="{{.}}" onsubmit="return confirm('本当に削除しますか？')">
+  {{csrfField}}
+  {{methodField "DELETE"}}
+  <button class="btn btn-link border-0 p-0 align-baseline" style="font-size: inherit" type="submit">削除</button>
+</form>

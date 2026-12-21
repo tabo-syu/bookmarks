@@ -1,0 +1,17 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <h1 class="mb-4">タグを編集</h1>
+  <form method="post" action="/tags/{{.ID}}">
+    {{csrfField}}
+    {{methodField "PATCH"}}
+    <div class="form-floating mb-3">
+      <input class="form-control" type="text" id="name" name="name" value="{{old "name" .Name}}" placeholder="">
+      <label for="name">名前</label>
+      {{template "shared.error" "name"}}
+    </div>
+    <div class="actions mb-3">
+      <button type="submit">更新する</button>
+    </div>
+  </form>
+{{end}}

@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -67,8 +68,11 @@ func Testタイトルのないページは登録できない(t *testing.T) {
 	b, _ := signUp(t)
 	total := b.Visit("/").Total()
 
-	b.Visit("/bookmarks/new").Form("url").Set("url", site.HTML("<p>本文だけ</p>")).Submit()
+	page := b.Visit("/bookmarks/new").Form("url").Set("url", site.HTML("<p>本文だけ</p>")).Submit()
 
+	if !onRails { // Rails 版は理由を表示しない
+		page.WantText("ページのタイトルを取得できませんでした。")
+	}
 	if got := b.Visit("/").Total(); got != total {
 		t.Errorf("件数が %d から %d に変わった", total, got)
 	}
@@ -115,6 +119,37 @@ func Test取得できないURLは登録できない(t *testing.T) {
 	if got := b.Visit("/").Total(); got != total {
 		t.Errorf("件数が %d から %d に変わった", total, got)
 	}
+}
+
+func Test登録に失敗しても入力した内容が残る(t *testing.T) {
+	b, _ := signUp(t)
+	tag, _ := createTag(b)
+	other, _ := createTag(b)
+
+	form := b.Visit("/bookmarks/new").Form("url").Set("url", "ただの文字").Set("body", "消えないで").Check(tag).Submit().Form("url")
+
+	if got := form.Value("body"); strings.TrimSpace(got) != "消えないで" {
+		t.Errorf("コメントが %q になった", got)
+	}
+	if !form.Checked(tag) || form.Checked(other) {
+		t.Errorf("タグの選択が変わった（%v、%v）", form.Checked(tag), form.Checked(other))
+	}
+}
+
+func TestDiscordに通知できなくても投稿は完了する(t *testing.T) {
+	if onRails {
+		t.Skip("Rails 版は、保存したあとで 500 になる")
+	}
+	b, _ := signUp(t)
+	title := unique("障害中の記事")
+	url := site.Titled(title)
+	discord.down.Store(true)
+	defer discord.down.Store(false)
+
+	page := b.Visit("/bookmarks/new").Form("url").Set("url", url).Submit().WantStatus(200)
+	page.WantText(title)
+
+	page.Form("body").Set("body", "障害中のコメント").Submit().WantStatus(200).WantText("障害中のコメント")
 }
 
 func Test内部のアドレスには接続しない(t *testing.T) {

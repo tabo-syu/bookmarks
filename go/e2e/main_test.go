@@ -14,6 +14,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -115,11 +116,18 @@ func (i *fakeIntranet) Hits() int {
 // discord は、通知の送り先になる偽の Discord API。
 var discord = &fakeDiscord{messages: make(chan string, 100)}
 
-type fakeDiscord struct{ messages chan string }
+type fakeDiscord struct {
+	messages chan string
+	down     atomic.Bool // true の間は、障害中としてエラーを返す
+}
 
 func (d *fakeDiscord) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Content string `json:"content"`
+	}
+	if d.down.Load() {
+		http.Error(w, "障害中", http.StatusServiceUnavailable)
+		return
 	}
 	if r.Method != http.MethodPost || r.URL.Path != "/api/v10/channels/1234/messages" {
 		http.Error(w, "想定外のリクエスト: "+r.Method+" "+r.URL.Path, http.StatusNotFound)

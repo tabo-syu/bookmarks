@@ -29,6 +29,23 @@ func Testコメントすると件数が増えDiscordに通知する(t *testing.T
 	}
 }
 
+func Test空のコメントは後からも投稿できない(t *testing.T) {
+	b, name := signUp(t)
+	_, path := createBookmark(b)
+
+	page := addComment(b, path, " \n ")
+
+	if onRails { // 空のまま投稿され、通知も飛ぶ。Go 版で直す
+		discord.Expect(t, "**新しいコメントが投稿されました！**\n\n> "+name+":  \r\n \n\n"+page.Doc.Find("section h1 + a").AttrOr("href", ""))
+		return
+	}
+	page.WantText("コメントを入力してください。")
+	if n := page.Doc.Find("article.list-group-item").Length(); n != 0 {
+		t.Errorf("コメントが %d 件付いた", n)
+	}
+	discord.ExpectNone(t)
+}
+
 func Test自分のコメントだけ削除できる(t *testing.T) {
 	owner, _ := signUp(t)
 	_, path := createBookmark(owner)

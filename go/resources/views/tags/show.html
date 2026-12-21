@@ -3,5 +3,9 @@
 {{define "content"}}
   <h1 class="d-inline-block">{{.Tag.Name}}</h1>
   <span class="ms-2">計{{.Bookmarks.Total}}件</span>
+  {{if owns .Tag.UserID}}
+    （<a href="/tags/{{.Tag.ID}}/edit">編集</a> /
+    {{template "shared.delete_button" (printf "/tags/%d" .Tag.ID)}}）
+  {{end}}
   {{template "shared.bookmarks" .Bookmarks}}
 {{end}}
