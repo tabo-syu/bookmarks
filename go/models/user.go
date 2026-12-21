@@ -52,3 +52,6 @@ func NewUsers() Users {
 func (Users) UpdatePassword(ctx context.Context, user *User, hash string) error {
 	return model.Update(ctx, user, db.Values{"encrypted_password": hash})
 }
+
+// CurrentUser は、ログイン中のユーザーを返す。ログインしていなければ nil。
+func CurrentUser(ctx context.Context) *User { return auth.User[User](ctx) }

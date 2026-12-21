@@ -339,6 +339,13 @@ func (f *Form) Value(name string) string {
 	return ""
 }
 
+// Checked は、label の付いたチェックボックスが on かどうかを返す。
+func (f *Form) Checked(label string) bool {
+	return slices.ContainsFunc(f.fields, func(field field) bool {
+		return field.el.AttrOr("type", "") == "checkbox" && f.label(field.el) == label && field.on
+	})
+}
+
 // Check は、label の付いたチェックボックスを on にする。
 func (f *Form) Check(label string) *Form { f.page.t.Helper(); return f.toggle(label, true) }
 

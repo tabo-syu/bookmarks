@@ -6,6 +6,10 @@
       <div class="mb-3">
         <h1 class="display-5 fw-bold my-0 text-body-emphasis">{{.Title}}</h1>
         <a class="text-body-tertiary" href="{{.URL}}" target="_blank">{{.URL}}</a>
+        {{if owns .UserID}}
+          （<a href="/bookmarks/{{.ID}}/edit">編集</a> /
+          {{template "shared.delete_button" (printf "/bookmarks/%d" .ID)}}）
+        {{end}}
       </div>
       <p class="col-md-8 fs-5 mb-0">{{.Description}}</p>
       <div class="d-lg-flex justify-content-between align-items-center mt-4">
@@ -32,6 +36,9 @@
               <dt class="mb-3">
                 {{.User.Name}}
                 <span class="ms-2 text-body-tertiary small fw-normal">({{datetime .CreatedAt}})</span>
+                {{if owns .UserID}}
+                  <span class="ms-1 small">{{template "shared.delete_button" (printf "/bookmarks/%d/comments/%d" .BookmarkID .ID)}}</span>
+                {{end}}
               </dt>
               <dd class="small lh-lg mb-0">{{.Body}}</dd>
             </dl>
@@ -39,5 +46,16 @@
         {{end}}
       </div>
     {{end}}
+    <h3 class="mb-3">コメントを投稿する</h3>
+    <form method="post" action="/bookmarks/{{.ID}}/comments">
+      {{csrfField}}
+      <div class="mb-2">
+        <textarea class="form-control form-control-sm" name="body" rows="5" placeholder="コメントを入力してください" aria-label="コメント">{{old "body"}}</textarea>
+        {{template "shared.error" "body"}}
+      </div>
+      <div class="text-end">
+        <button type="submit">投稿する</button>
+      </div>
+    </form>
   </section>
 {{end}}

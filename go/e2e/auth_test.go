@@ -3,6 +3,7 @@
 package e2e
 
 import (
+	"net/http"
 	"net/url"
 	"testing"
 )
@@ -200,3 +201,13 @@ func commentForm(body string) url.Values {
 	return url.Values{"comment[body]": {body}, "body": {body}}
 }
 func tagForm(name string) url.Values { return url.Values{"tag[name]": {name}, "name": {name}} }
+
+func Test他のサイトから送られたリクエストは受け付けない(t *testing.T) {
+	b, _ := signUp(t)
+	name := unique("偽造")
+
+	// ログイン中の Cookie は付くが、CSRF トークンを知らない
+	b.request(http.MethodPost, mustParse(t, baseURL+"/tags"), tagForm(name), "")
+
+	b.Visit("/").WantNoText(name)
+}

@@ -1,0 +1,9 @@
+<div class="mb-3">
+  <p class="mb-2">タグ</p>
+  {{range .Tags}}
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" id="tag_{{.ID}}" name="tag_ids[]" value="{{.ID}}"{{if checked "tag_ids" .ID $.Checked}} checked{{end}}>
+      <label class="form-check-label" for="tag_{{.ID}}">{{.Name}}</label>
+    </div>
+  {{end}}
+</div>

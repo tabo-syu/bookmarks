@@ -1,0 +1,21 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <h1 class="mb-4">ブックマークを作成</h1>
+  <form method="post" action="/bookmarks">
+    {{csrfField}}
+    <div class="form-floating mb-3">
+      <input class="form-control" type="text" id="url" name="url" value="{{old "url"}}" placeholder="">
+      <label for="url">URL</label>
+      {{template "shared.error" "url"}}
+    </div>
+    {{template "shared.tag_checkboxes" (dict "Tags" . "Checked" list)}}
+    <div class="mb-3">
+      <label class="mb-2" for="body">コメント</label>
+      <textarea class="form-control form-control-sm" id="body" name="body" rows="5" placeholder="コメントを入力してください">{{old "body"}}</textarea>
+    </div>
+    <div class="actions mb-3">
+      <button type="submit">登録する</button>
+    </div>
+  </form>
+{{end}}

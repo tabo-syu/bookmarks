@@ -2,7 +2,6 @@
 package views
 
 import (
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"html/template"
@@ -15,7 +14,8 @@ import (
 // JST は、画面に出す日時のタイムゾーン。
 var JST = time.FixedZone("JST", 9*60*60)
 
-func Funcs(context.Context) template.FuncMap {
+// Funcs は、リクエストによらない関数を返す。
+func Funcs() template.FuncMap {
 	return template.FuncMap{
 		"asset":    asset,
 		"datetime": func(t time.Time) string { return t.In(JST).Format("2006/01/02 15:04") },

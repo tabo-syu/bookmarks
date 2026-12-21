@@ -55,6 +55,8 @@ services:
       SESSION_DRIVER: database
       CACHE_STORE: memory
       QUEUE_CONNECTION: sync
+      DISCORD_TOKEN: dummy
+      DISCORD_CHANNEL_ID: 1234
       DISCORD_API_BASE: http://discord.example/api/v10
     networks:
       lan:

@@ -1,0 +1,16 @@
+{{template "layout" .}}
+
+{{define "content"}}
+  <h1 class="mb-4">タグを作成</h1>
+  <form method="post" action="/tags">
+    {{csrfField}}
+    <div class="form-floating mb-3">
+      <input class="form-control" type="text" id="name" name="name" value="{{old "name"}}" placeholder="">
+      <label for="name">名前</label>
+      {{template "shared.error" "name"}}
+    </div>
+    <div class="actions mb-3">
+      <button type="submit">登録する</button>
+    </div>
+  </form>
+{{end}}
