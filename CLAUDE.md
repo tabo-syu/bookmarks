@@ -50,7 +50,7 @@ db/migrate, db/schema.rb
 docker/rails/, docker/nginx/   本番用イメージ
 .devcontainer/                 開発環境（app + postgres）
 test/                          雛形のみ。「テスト」の節を参照
-go/                            移行先の Laravel Go 版（今は e2e/ のテストだけ）
+go/                            移行先の Laravel Go 版。go/README.md を参照
 ```
 
 ## データモデル
